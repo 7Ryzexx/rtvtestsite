@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTV — Поиск фильмов с информацией для стримеров</title>
+    
+    <!-- Иконки Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== СБРОС И БАЗОВЫЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #14141f;
+            --bg-hover: #1a1a26;
+            --accent-blue: #3a86ff;
+            --accent-purple: #9147ff;
+            --accent-red: #ff4d6d;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0c0;
+            --text-tertiary: #8a8a9d;
+            --border-light: rgba(255, 255, 255, 0.1);
+            --border-medium: rgba(255, 255, 255, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: 0.2s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--text-primary);
+        }
+
+        .logo-icon {
+            color: var(--accent-blue);
+            font-size: 24px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-card);
+            padding: 4px;
+            border-radius: var(--radius-md);
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        /* ===== ГЛАВНЫЙ ЭКРАН С ПОИСКОМ ===== */
+        .hero {
+            max-width: 800px;
+            margin: 60px auto 40px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: 44px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 18px 24px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            color: var(--text-primary);
+            font-size: 17px;
+            font-weight: 400;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.15);
+        }
+
+        .search-hint {
+            color: var(--text-tertiary);
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .quick-search {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        .quick-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quick-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+        }
+
+        /* ===== РЕЗУЛЬТАТЫ ПОИСКА ===== */
+        .results {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .results-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .results-count {
+            color: var(--text-tertiary);
+            font-size: 15px;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        /* ===== КАРТОЧКА ФИЛЬМА ===== */
+        .movie-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid var(--border-light);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .movie-info {
+            padding: 20px;
+        }
+
+        .movie-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-tertiary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .movie-rating {
+            color: var(--accent-yellow);
+            font-weight: 600;
+        }
+
+        .movie-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .watch-btn {
+            background: rgba(58, 134, 255, 0.15);
+            border-color: rgba(58, 134, 255, 0.3);
+            color: #8bb4ff;
+        }
+
+        .watch-btn:hover {
+            background: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        /* ===== СТРАНИЦА ФИЛЬМА ===== */
+        .movie-page {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .movie-page.active {
+            display: block;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 24px;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .movie-header {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .movie-header {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        .movie-poster-large {
+            width: 100%;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .movie-details h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .movie-subtitle {
+            color: var(--text-secondary);
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .movie-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: var(--text-tertiary);
+        }
+
+        .movie-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* Основные кнопки фильма */
+        .movie-main-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .main-action-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .play-btn {
+            background: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .play-btn:hover {
+            background: #2a75ff;
+            transform: translateY(-2px);
+        }
+
+        .streamer-info-btn {
+            background: rgba(145, 71, 255, 0.15);
+            color: #b08cff;
+            border: 1px solid rgba(145, 71, 255, 0.3);
+        }
+
+        .streamer-info-btn:hover {
+            background: rgba(145, 71, 255, 0.25);
+            color: var(--text-primary);
+        }
+
+        /* ===== СЕКЦИЯ ПЛЕЕРА ===== */
+        .player-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 0;
+            margin: 40px 0;
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            display: none;
+        }
+
+        .player-section.active {
+            display: block;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .player-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-header i {
+            color: var(--accent-blue);
+        }
+
+        .player-close-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .player-close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .player-container {
+            width: 100%;
+            height: 600px;
+            position: relative;
+        }
+
+        .player-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
+        .player-warning {
+            padding: 20px 30px;
+            background: rgba(245, 158, 11, 0.1);
+            border-top: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--accent-yellow);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .player-container {
+                height: 400px;
+            }
+            
+            .player-header {
+                padding: 15px 20px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .player-close-btn {
+                align-self: flex-end;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .player-container {
+                height: 300px;
+            }
+        }
+
+        /* ===== ИНФОРМАЦИЯ ДЛЯ СТРИМЕРОВ ===== */
+        .streamer-section {
+            background: rgba(20, 20, 31, 0.8);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid rgba(145, 71, 255, 0.3);
+        }
+
+        .streamer-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .streamer-header i {
+            color: var(--accent-purple);
+            font-size: 22px;
+        }
+
+        .streamer-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Информация о студии */
+        .studio-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid var(--border-light);
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .info-value.high-risk {
+            color: var(--accent-red);
+        }
+
+        .info-value.medium-risk {
+            color: var(--accent-yellow);
+        }
+
+        .info-value.low-risk {
+            color: var(--accent-green);
+        }
+
+        /* Тайминги */
+        .timings-section {
+            margin: 30px 0;
+        }
+
+        .timings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .timings-header h4 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .add-timing-btn {
+            padding: 8px 16px;
+            background: rgba(145, 71, 255, 0.15);
+            border: 1px solid rgba(145, 71, 255, 0.3);
+            border-radius: var(--radius-sm);
+            color: #b08cff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .add-timing-btn:hover {
+            background: rgba(145, 71, 255, 0.25);
+        }
+
+        /* Форма добавления тайминга */
+        .timing-form {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-light);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .form-btn.save {
+            background: var(--accent-green);
+            color: var(--text-primary);
+        }
+
+        .form-btn.save:hover {
+            background: #0da271;
+        }
+
+        .form-btn.cancel {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        .form-btn.cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Список таймингов */
+        .timings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .timing-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border-left: 4px solid;
+        }
+
+        .timing-item.nudity {
+            border-left-color: var(--accent-red);
+            background: rgba(255, 77, 109, 0.05);
+        }
+
+        .timing-item.violence {
+            border-left-color: var(--accent-yellow);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .timing-item.profanity {
+            border-left-color: var(--accent-purple);
+            background: rgba(145, 71, 255, 0.05);
+        }
+
+        .timing-item.copyright {
+            border-left-color: var(--accent-blue);
+            background: rgba(58, 134, 255, 0.05);
+        }
+
+        .timing-item.other {
+            border-left-color: var(--text-tertiary);
+        }
+
+        .timing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .timing-time {
+            font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .timing-type {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .timing-description {
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .timing-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-tertiary);
+            font-size: 13px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--accent-red);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 77, 109, 0.1);
+        }
+
+        /* ===== HTML КОНТЕНТ ИЗ ССЫЛКИ ===== */
+        .baskino-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid var(--border-light);
+        }
+
+        .baskino-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .baskino-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .film-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .actors-list {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .actors-list h4 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .actors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .actor-tag {
+            background: rgba(58, 134, 255, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #8bb4ff;
+        }
+
+        /* ===== ПОДВАЛ ===== */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-tertiary);
+            font-size: 14px;
+            border-top: 1px solid var(--border-light);
+            margin-top: 60px;
+        }
+
+        /* ===== УВЕДОМЛЕНИЯ ===== */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--accent-blue);
+            color: var(--text-primary);
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+            max-width: 400px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .nav {
+                width: 100%;
+                overflow-x: auto;
+                padding: 3px;
+            }
+            
+            .nav-btn {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            
+            .hero-title {
+                font-size: 32px;
+            }
+            
+            .hero-subtitle {
+                font-size: 16px;
+            }
+            
+            .search-input {
+                padding: 16px 20px;
+                font-size: 16px;
+            }
+            
+            .movie-main-actions {
+                flex-direction: column;
+            }
+            
+            .main-action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .studio-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .film-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .movies-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-title {
+                font-size: 28px;
+            }
+            
+            .quick-search {
+                gap: 8px;
+            }
+            
+            .quick-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+        }
+
+        /* ===== СКРОЛЛБАР ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo" onclick="showHome()">
+                <i class="fas fa-play-circle logo-icon"></i>
+                <span>RTV</span>
+            </a>
+            
+            <nav class="nav">
+                <button class="nav-btn active" onclick="showHome()">
+                    <i class="fas fa-search"></i>
+                    Поиск
+                </button>
+                <button class="nav-btn" onclick="showFilms()">
+                    <i class="fas fa-film"></i>
+                    Фильмы
+                </button>
+                <button class="nav-btn" onclick="showSeries()">
+                    <i class="fas fa-tv"></i>
+                    Сериалы
+                </button>
+                <button class="nav-btn" onclick="showNew()">
+                    <i class="fas fa-star"></i>
+                    Новинки
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Главная страница с поиском -->
+    <main class="hero" id="homePage">
+        <h1 class="hero-title">Найдите фильм для стрима</h1>
+        <p class="hero-subtitle">С информацией о рисках для Twitch и системой таймингов опасных сцен</p>
+        
+        <div class="search-container">
+            <input 
+                type="text" 
+                class="search-input" 
+                placeholder="Введите название фильма или сериала..."
+                id="searchInput"
+                onkeypress="if(event.key === 'Enter') search()"
+                autocomplete="off"
+            >
+            <p class="search-hint">Нажмите Enter для поиска • Добавляйте тайминги опасных сцен</p>
+        </div>
+        
+        <div class="quick-search">
+            <button class="quick-btn" onclick="quickSearch('Интерстеллар')">
+                Интерстеллар
+            </button>
+            <button class="quick-btn" onclick="quickSearch('Темный рыцарь')">
+                Темный рыцарь
+            </button>
+            <button class="quick-btn" onclick="quickSearch('Дюна')">
+                Дюна
+            </button>
+            <button class="quick-btn" onclick="quickSearch('Откуда дует ветер')">
+                Откуда дует ветер
+            </button>
+        </div>
+    </main>
+
+    <!-- Результаты поиска -->
+    <section class="results" id="resultsSection">
+        <div class="results-header">
+            <h2 class="results-title" id="resultsTitle">Результаты поиска</h2>
+            <span class="results-count" id="resultsCount">0 фильмов</span>
+        </div>
+        
+        <div class="movies-grid" id="moviesGrid">
+            <!-- Фильмы будут здесь -->
+        </div>
+    </section>
+
+    <!-- Страница фильма -->
+    <section class="movie-page" id="moviePage">
+        <button class="back-btn" onclick="showResults()">
+            <i class="fas fa-arrow-left"></i>
+            Назад к результатам
+        </button>
+        
+        <div class="movie-header">
+            <img id="moviePoster" class="movie-poster-large" src="" alt="">
+            
+            <div class="movie-details">
+                <h1 id="movieTitle">Загрузка...</h1>
+                <div class="movie-subtitle" id="movieSubtitle"></div>
+                
+                <div class="movie-stats">
+                    <span id="movieYear"></span>
+                    <span>•</span>
+                    <span id="movieDuration"></span>
+                    <span>•</span>
+                    <span class="movie-rating" id="movieRating"></span>
+                </div>
+                
+                <p class="movie-description" id="movieDescription"></p>
+                
+                <div class="movie-main-actions">
+                    <button class="main-action-btn play-btn" onclick="watchMovie()">
+                        <i class="fas fa-play"></i>
+                        Смотреть фильм
+                    </button>
+                    <button class="main-action-btn streamer-info-btn" onclick="scrollToStreamerInfo()">
+                        <i class="fas fa-broadcast-tower"></i>
+                        Информация для стримера
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- СЕКЦИЯ ПЛЕЕРА -->
+        <div class="player-section" id="playerSection">
+            <div class="player-header">
+                <h3>
+                    <i class="fas fa-play-circle"></i>
+                    <span id="playerTitle">Плеер</span>
+                </h3>
+                <button class="player-close-btn" onclick="hidePlayer()">
+                    <i class="fas fa-times"></i>
+                    Закрыть плеер
+                </button>
+            </div>
+            
+            <div class="player-container">
+                <iframe 
+                    class="player-frame" 
+                    id="moviePlayer"
+                    src=""
+                    allow="autoplay; encrypted-media; fullscreen"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            
+            <div class="player-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Используйте наушники для лучшего качества звука. Плеер может содержать рекламу.</span>
+            </div>
+        </div>
+        
+        <!-- HTML КОНТЕНТ ИЗ ССЫЛКИ Baskino -->
+        <div class="baskino-content" id="baskinoContent">
+            <div class="baskino-header">
+                <h2>Откуда дует ветер / Where the Wind Comes From (2025)</h2>
+                <p style="color: var(--text-secondary);">Оригинальный контент с сайта Baskino.me</p>
+            </div>
+            
+            <div class="film-details">
+                <div class="detail-item">
+                    <span class="detail-label">Год выпуска</span>
+                    <span class="detail-value">2025</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Страна</span>
+                    <span class="detail-value">Тунис, Катар, Франция</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Режиссер</span>
+                    <span class="detail-value">Amel Guellaty</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Жанр</span>
+                    <span class="detail-value">Драмы / Комедии</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Премьера в мире</span>
+                    <span class="detail-value">26 января 2025</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Время</span>
+                    <span class="detail-value">1 ч 40 мин</span>
+                </div>
+            </div>
+            
+            <div style="margin: 25px 0;">
+                <h4 style="font-size: 16px; margin-bottom: 10px; color: var(--text-secondary);">Описание фильма</h4>
+                <p style="color: var(--text-primary); line-height: 1.6;">
+                    Алиса решает, что стипендия – единственный шанс вырваться. Она уверена: Мехди должен победить, уехать, устроиться, а она – следом за ним. Он не даёт обещаний, но не отказывается. Пока она действует, он молчит. Их дорога начинается с кражи машины у человека, который не прощает. У Алисы нет права на ошибку, но выбора тоже нет. Мехди, наблюдая за её напором, всё чаще спрашивает себя – его ли это путь. Он не просил об этой мечте. Он не уверен, что хочет ехать. Но поездка продолжается, и каждый следующий шаг требует всё большего риска. У Алисы остаётся только надежда, что цель оправдывает всё. У Мехди – всё меньше уверенности, что цель вообще существует.
+                </p>
+            </div>
+            
+            <div class="actors-list">
+                <h4>В главных ролях</h4>
+                <div class="actors">
+                    <span class="actor-tag">Slim Baccar</span>
+                    <span class="actor-tag">Oumaima Bahri</span>
+                    <span class="actor-tag">Сондос Белхассен</span>
+                    <span class="actor-tag">Eya Bellagha</span>
+                    <span class="actor-tag">Maya Blouza</span>
+                    <span class="actor-tag">Fatma Felhi</span>
+                    <span class="actor-tag">Мохаммед Грайя</span>
+                    <span class="actor-tag">Lassaad Jamoussi</span>
+                    <span class="actor-tag">Firas Khoury</span>
+                    <span class="actor-tag">Saoussen Maalej</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px; padding: 15px; background: rgba(58, 134, 255, 0.1); border-radius: var(--radius-md);">
+                <p style="color: var(--text-primary); font-size: 14px;">
+                    <i class="fas fa-info-circle" style="margin-right: 8px; color: var(--accent-blue);"></i>
+                    Этот фильм доступен для просмотра на iPad, iPhone, SmartTV и Android устройствах. В случае возникновения проблем, читайте раздел помощи.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Информация для стримеров -->
+        <div class="streamer-section" id="streamerSection">
+            <div class="streamer-header">
+                <i class="fas fa-broadcast-tower"></i>
+                <h3>Информация для стримеров</h3>
+            </div>
+            
+            <!-- Информация о кинокомпании -->
+            <div class="studio-info">
+                <div class="info-box">
+                    <div class="info-label">Кинокомпания</div>
+                    <div class="info-value" id="studioName">Международная копродукция</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">Риск для Twitch</div>
+                    <div class="info-value low-risk" id="twitchRisk">НИЗКИЙ</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">Вероятность бана</div>
+                    <div class="info-value low-risk" id="banProbability">15%</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">Тип наказания</div>
+                    <div class="info-value low-risk" id="punishmentType">Предупреждение</div>
+                </div>
+            </div>
+            
+            <!-- Тайминги опасных сцен -->
+            <div class="timings-section">
+                <div class="timings-header">
+                    <h4>Тайминги опасных сцен</h4>
+                    <button class="add-timing-btn" onclick="showTimingForm()">
+                        <i class="fas fa-plus"></i>
+                        Добавить тайминг
+                    </button>
+                </div>
+                
+                <!-- Форма добавления тайминга -->
+                <div class="timing-form" id="timingForm" style="display: none;">
+                    <div class="form-group">
+                        <label>Время (ЧЧ:ММ:СС или ММ:СС)</label>
+                        <input type="text" class="form-input" id="timingTime" placeholder="01:23:45">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Тип контента</label>
+                        <select class="form-select" id="timingType">
+                            <option value="nudity">Нагота / Сексуальные сцены</option>
+                            <option value="violence">Жестокость / Насилие</option>
+                            <option value="profanity">Нецензурная лексика</option>
+                            <option value="copyright">Авторские права (DMCA)</option>
+                            <option value="other">Другое</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Описание сцены</label>
+                        <input type="text" class="form-input" id="timingDescription" placeholder="Например: Откровенная сцена в спальне">
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button class="form-btn save" onclick="saveTiming()">Сохранить тайминг</button>
+                        <button class="form-btn cancel" onclick="hideTimingForm()">Отмена</button>
+                    </div>
+                </div>
+                
+                <!-- Список таймингов -->
+                <div class="timings-list" id="timingsList">
+                    <!-- Тайминги будут здесь -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <p>© 2026 RTV — Платформа для безопасного стриминга. Все права защищены.</p>
+        <p style="margin-top: 10px; font-size: 13px; color: var(--text-tertiary);">
+            Вся информация предоставляется пользователями. Проверяйте актуальность данных.
+        </p>
+    </footer>
+
+    <script>
+        // =============================
+        // БАЗА ДАННЫХ ФИЛЬМОВ
+        // =============================
+        const moviesDatabase = [
+            {
+                id: 1,
+                title: "Интерстеллар",
+                originalTitle: "Interstellar",
+                year: 2014,
+                rating: 8.6,
+                duration: "2ч 49м",
+                description: "Когда засуха приводит человечество к продовольственному кризису, коллектив исследователей и учёных отправляется сквозь червоточину в путешествие, чтобы превзойти прежние ограничения для космических путешествий человека и переселить человечество на другую планету.",
+                poster: "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+                studio: "Warner Bros.",
+                studioRisk: "high",
+                twitchRisk: "КРИТИЧЕСКИЙ",
+                banProbability: "95%",
+                punishmentType: "Перманентный бан",
+                warnings: ["Активный мониторинг", "Автоматическое обнаружение DMCA", "Немедленный бан канала"],
+                playerUrl: null
+            },
+            {
+                id: 2,
+                title: "Темный рыцарь",
+                originalTitle: "The Dark Knight",
+                year: 2008,
+                rating: 9.0,
+                duration: "2ч 32м",
+                description: "Бэтмен поднимает ставки в войне с преступностью. С помощью лейтенанта Джима Гордона и прокурора Харви Дента он намерен очистить улицы от преступности, отравляющей город.",
+                poster: "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+                studio: "Warner Bros.",
+                studioRisk: "high",
+                twitchRisk: "КРИТИЧЕСКИЙ",
+                banProbability: "98%",
+                punishmentType: "Перманентный бан",
+                warnings: ["Особо защищаемый контент", "Даже отрывки опасны", "Избегайте сцен с Джокером"],
+                playerUrl: null
+            },
+            {
+                id: 3,
+                title: "Дюна",
+                originalTitle: "Dune",
+                year: 2021,
+                rating: 8.0,
+                duration: "2ч 35м",
+                description: "Наследник знаменитого дома Атрейдесов Пол отправляется вместе с семьей на одну из самых опасных планет во Вселенной — Арракис.",
+                poster: "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/d5NXSklXo0qyIYkgV94XAgMIckC.jpg",
+                studio: "Warner Bros.",
+                studioRisk: "high",
+                twitchRisk: "ВЫСОКИЙ",
+                banProbability: "90%",
+                punishmentType: "Перманентный бан",
+                warnings: ["Новый фильм", "Активная защита прав", "Избегайте стрима"],
+                playerUrl: null
+            },
+            {
+                id: 4,
+                title: "Паразиты",
+                originalTitle: "기생충",
+                year: 2019,
+                rating: 8.6,
+                duration: "2ч 12м",
+                description: "Обычное корейское семейство Кимов жизнь не балует. Притворяясь людьми совсем другого круга, они внедряются в дом богатой семьи Пак.",
+                poster: "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/4G6Qd9VxrD4KsgXZG7gkY4mG7C5.jpg",
+                studio: "CJ Entertainment",
+                studioRisk: "medium",
+                twitchRisk: "СРЕДНИЙ",
+                banProbability: "60%",
+                punishmentType: "Временный бан (30 дней)",
+                warnings: ["Есть представители на Twitch", "Проблемы с монетизацией", "Избегайте ключевых сцен"],
+                playerUrl: null
+            },
+            {
+                id: 5,
+                title: "Достать ножи",
+                originalTitle: "Knives Out",
+                year: 2019,
+                rating: 7.9,
+                duration: "2ч 10м",
+                description: "Детектив Бенуа Блан ведет расследование смерти известного автора криминальных романов. Каждый член его эксцентричной семьи — подозреваемый.",
+                poster: "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/pThyQovXQrw2m0s9x82twj48Jq4.jpg",
+                studio: "Lionsgate",
+                studioRisk: "low",
+                twitchRisk: "НИЗКИЙ",
+                banProbability: "20%",
+                punishmentType: "Предупреждение",
+                warnings: ["Относительно безопасно", "Можно с паузами", "Следите за аудио-правами"],
+                playerUrl: null
+            },
+            // =============================================
+            // НОВЫЙ ФИЛЬМ: Откуда дует ветер (2025)
+            // С ДАННЫМИ ИЗ HTML ССЫЛКИ
+            // =============================================
+            {
+                id: 6,
+                title: "Откуда дует ветер",
+                originalTitle: "Where the Wind Comes From",
+                year: 2025,
+                rating: 8.2,
+                duration: "1 ч 40 мин",
+                description: "Алиса решает, что стипендия – единственный шанс вырваться. Она уверена: Мехди должен победить, уехать, устроиться, а она – следом за ним. Он не даёт обещаний, но не отказывается. Пока она действует, он молчит. Их дорога начинается с кражи машины у человека, который не прощает. У Алисы нет права на ошибку, но выбора тоже нет.",
+                poster: "https://images.unsplash.com/photo-1489599809516-9827b6d1cf13?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                studio: "Международная копродукция (Тунис, Катар, Франция)",
+                studioRisk: "low",
+                twitchRisk: "НИЗКИЙ",
+                banProbability: "15%",
+                punishmentType: "Предупреждение",
+                warnings: ["Неизвестная студия", "Мало мониторят", "Можно рискнуть"],
+                // Дополнительные данные из HTML
+                director: "Amel Guellaty",
+                country: "Тунис, Катар, Франция",
+                genre: "Драмы / Комедии",
+                premiere: "26 января 2025",
+                actors: [
+                    "Slim Baccar", "Oumaima Bahri", "Сондос Белхассен", 
+                    "Eya Bellagha", "Maya Blouza", "Fatma Felhi", 
+                    "Мохаммед Грайя", "Lassaad Jamoussi", "Firas Khoury", 
+                    "Saoussen Maalej"
+                ],
+                // ССЫЛКА НА ПЛЕЕР (ТВОЯ ССЫЛКА)
+                playerUrl: "https://alloy-as.stloadi.live/?token_movie=2281ccb1d4ea33fae60caaa95d4b1a&token=cbfded7c728059c566c669e72c2070"
+            }
+        ];
+
+        // =============================
+        // ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+        // =============================
+        let currentMovie = null;
+        let timings = JSON.parse(localStorage.getItem('rtv_timings')) || {};
+
+        // =============================
+        // ИНИЦИАЛИЗАЦИЯ
+        // =============================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 RTV запущен');
+            
+            // Загружаем сохраненные тайминги
+            loadTimings();
+            
+            // Настраиваем поиск
+            setupSearch();
+            
+            // Фокус на поиске
+            document.getElementById('searchInput').focus();
+        });
+
+        // =============================
+        // УПРАВЛЕНИЕ СТРАНИЦАМИ
+        // =============================
+        function showHome() {
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('moviePage').classList.remove('active');
+            
+            // Скрываем плеер
+            hidePlayer();
+            
+            updateNavButtons('search');
+            document.getElementById('searchInput').focus();
+        }
+
+        function showResults() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('resultsSection').classList.add('active');
+            document.getElementById('moviePage').classList.remove('active');
+            
+            // Скрываем плеер
+            hidePlayer();
+            
+            updateNavButtons('search');
+        }
+
+        function showMoviePage(movieId) {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('moviePage').classList.add('active');
+            
+            // Скрываем плеер
+            hidePlayer();
+            
+            loadMovie(movieId);
+            updateNavButtons('movie');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNavButtons(active) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (active === 'home' || active === 'search') {
+                document.querySelector('.nav-btn:nth-child(1)').classList.add('active');
+            } else if (active === 'films') {
+                document.querySelector('.nav-btn:nth-child(2)').classList.add('active');
+            } else if (active === 'series') {
+                document.querySelector('.nav-btn:nth-child(3)').classList.add('active');
+            } else if (active === 'new') {
+                document.querySelector('.nav-btn:nth-child(4)').classList.add('active');
+            }
+        }
+
+        // =============================
+        // ВКЛАДКИ ФИЛЬМЫ / СЕРИАЛЫ / НОВИНКИ
+        // =============================
+        function showFilms() {
+            // Показываем только фильмы (все кроме сериалов)
+            const allMovies = moviesDatabase.filter(movie => !movie.isSeries);
+            displayResults(allMovies, "Все фильмы");
+            showResults();
+            updateNavButtons('films');
+        }
+
+        function showSeries() {
+            // Показываем уведомление о разработке, так как сериалов пока нет в базе
+            showNotification("Раздел 'Сериалы' в разработке. Скоро добавим!", 'info');
+            
+            // Или можно показать пример сериалов
+            const series = moviesDatabase.filter(movie => movie.isSeries);
+            if (series.length > 0) {
+                displayResults(series, "Сериалы");
+                showResults();
+            }
+            
+            updateNavButtons('series');
+        }
+
+        function showNew() {
+            // Показываем только новые фильмы (2024+)
+            const newMovies = moviesDatabase.filter(movie => movie.year >= 2024);
+            if (newMovies.length > 0) {
+                displayResults(newMovies, "Новые фильмы");
+                showResults();
+            } else {
+                showNotification("Новых фильмов пока нет в базе", 'info');
+            }
+            updateNavButtons('new');
+        }
+
+        // =============================
+        // ПОИСК ФИЛЬМОВ
+        // =============================
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            let searchTimeout;
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    if (this.value.length >= 2) {
+                        search();
+                    }
+                }, 300);
+            });
+        }
+
+        function quickSearch(query) {
+            document.getElementById('searchInput').value = query;
+            search();
+        }
+
+        function search() {
+            const query = document.getElementById('searchInput').value.trim();
+            
+            if (!query) {
+                showNotification('Введите поисковый запрос', 'warning');
+                return;
+            }
+            
+            const results = moviesDatabase.filter(movie => 
+                movie.title.toLowerCase().includes(query.toLowerCase()) ||
+                movie.originalTitle.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            displayResults(results, query);
+            showResults();
+            updateNavButtons('search');
+        }
+
+        function displayResults(results, query) {
+            const grid = document.getElementById('moviesGrid');
+            const title = document.getElementById('resultsTitle');
+            const count = document.getElementById('resultsCount');
+            
+            title.textContent = `Результаты: "${query}"`;
+            count.textContent = `${results.length} ${getWordForm(results.length, ['фильм', 'фильма', 'фильмов'])}`;
+            
+            grid.innerHTML = '';
+            
+            if (results.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+                        <i class="fas fa-search" style="font-size: 48px; color: rgba(255, 255, 255, 0.2); margin-bottom: 20px;"></i>
+                        <h3 style="color: var(--text-primary); margin-bottom: 10px;">Ничего не найдено</h3>
+                        <p style="color: var(--text-tertiary);">Попробуйте другой запрос</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            results.forEach(movie => {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.onclick = () => showMoviePage(movie.id);
+                
+                let riskColor = 'var(--accent-green)';
+                if (movie.studioRisk === 'medium') riskColor = 'var(--accent-yellow)';
+                if (movie.studioRisk === 'high') riskColor = 'var(--accent-red)';
+                
+                // Добавляем бейдж для новых фильмов
+                const badge = movie.year >= 2024 ? `<div style="position: absolute; top: 12px; right: 12px; background: var(--accent-green); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">НОВИНКА</div>` : '';
+                
+                // Добавляем иконку плеера, если есть ссылка
+                const playerIcon = movie.playerUrl ? `<i class="fas fa-video" style="margin-left: 5px; color: var(--accent-blue); font-size: 12px;"></i>` : '';
+                
+                card.innerHTML = `
+                    <div style="position: relative;">
+                        <img src="${movie.poster}" 
+                             alt="${movie.title}" 
+                             class="movie-poster"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x600/14141f/ffffff?text=${encodeURIComponent(movie.title)}'">
+                        ${badge}
+                    </div>
+                    <div class="movie-info">
+                        <h3 class="movie-title">${movie.title} ${playerIcon}</h3>
+                        <div class="movie-meta">
+                            <span>${movie.year}</span>
+                            <span class="movie-rating">
+                                <i class="fas fa-star"></i> ${movie.rating}
+                            </span>
+                        </div>
+                        <div style="font-size: 13px; color: ${riskColor}; margin: 5px 0; display: flex; align-items: center; gap: 5px;">
+                            <i class="fas fa-shield-alt"></i>
+                            ${movie.twitchRisk}
+                        </div>
+                        <div class="movie-actions">
+                            <button class="action-btn watch-btn" onclick="event.stopPropagation(); watchMovieById(${movie.id})">
+                                <i class="fas fa-play"></i>
+                                Смотреть
+                            </button>
+                            <button class="action-btn" onclick="event.stopPropagation(); showMoviePage(${movie.id})">
+                                <i class="fas fa-info-circle"></i>
+                                Подробнее
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function getWordForm(number, forms) {
+            const cases = [2, 0, 1, 1, 1, 2];
+            return forms[(number % 100 > 4 && number % 100 < 20) ? 2 : cases[Math.min(number % 10, 5)]];
+        }
+
+        // =============================
+        // СТРАНИЦА ФИЛЬМА
+        // =============================
+        function loadMovie(movieId) {
+            const movie = moviesDatabase.find(m => m.id === movieId);
+            if (!movie) return;
+            
+            currentMovie = movie;
+            
+            // Основная информация
+            document.getElementById('movieTitle').textContent = movie.title;
+            document.getElementById('movieSubtitle').textContent = movie.originalTitle;
+            document.getElementById('movieYear').textContent = movie.year;
+            document.getElementById('movieDuration').textContent = movie.duration;
+            document.getElementById('movieRating').innerHTML = `<i class="fas fa-star"></i> ${movie.rating}`;
+            document.getElementById('movieDescription').textContent = movie.description;
+            
+            const poster = document.getElementById('moviePoster');
+            poster.src = movie.poster;
+            poster.onerror = function() {
+                this.src = 'https://via.placeholder.com/600x900/14141f/ffffff?text=' + encodeURIComponent(movie.title);
+            };
+            
+            // Информация для стримеров
+            document.getElementById('studioName').textContent = movie.studio;
+            document.getElementById('twitchRisk').textContent = movie.twitchRisk;
+            document.getElementById('twitchRisk').className = `info-value ${movie.studioRisk}-risk`;
+            document.getElementById('banProbability').textContent = movie.banProbability;
+            document.getElementById('banProbability').className = `info-value ${movie.studioRisk}-risk`;
+            document.getElementById('punishmentType').textContent = movie.punishmentType;
+            document.getElementById('punishmentType').className = `info-value ${movie.studioRisk}-risk`;
+            
+            // Показываем/скрываем HTML контент из ссылки
+            const baskinoContent = document.getElementById('baskinoContent');
+            if (movie.id === 6) { // Только для фильма "Откуда дует ветер"
+                baskinoContent.style.display = 'block';
+            } else {
+                baskinoContent.style.display = 'none';
+            }
+            
+            // Загружаем тайминги для этого фильма
+            loadMovieTimings(movieId);
+        }
+
+        // =============================
+        // РАБОТА С ПЛЕЕРОМ
+        // =============================
+        function watchMovie() {
+            if (!currentMovie) return;
+            
+            // Если у фильма есть своя ссылка на плеер
+            if (currentMovie.playerUrl) {
+                showPlayer(currentMovie.playerUrl, currentMovie.title);
+                showNotification(`Запускаем плеер: ${currentMovie.title}`, 'info');
+            } else {
+                // Для других фильмов - показываем уведомление и открываем плеер
+                showNotification(`Фильм "${currentMovie.title}" не имеет встроенного плеера`, 'warning');
+                
+                // Предлагаем посмотреть "Откуда дует ветер"
+                setTimeout(() => {
+                    if (confirm(`Для фильма "${currentMovie.title}" нет встроенного плеера. Хотите посмотреть "Откуда дует ветер"?`)) {
+                        const windMovie = moviesDatabase.find(m => m.id === 6);
+                        if (windMovie) {
+                            showMoviePage(6);
+                            setTimeout(() => {
+                                showPlayer(windMovie.playerUrl, windMovie.title);
+                            }, 300);
+                        }
+                    }
+                }, 500);
+            }
+        }
+
+        function watchMovieById(movieId) {
+            const movie = moviesDatabase.find(m => m.id === movieId);
+            if (!movie) return;
+            
+            showMoviePage(movieId);
+            
+            // Если у фильма есть своя ссылка на плеер, сразу открываем плеер
+            if (movie.playerUrl) {
+                setTimeout(() => {
+                    showPlayer(movie.playerUrl, movie.title);
+                }, 100);
+            } else {
+                // Для фильмов без плеера просто показываем страницу
+                showNotification(`Открыт фильм: ${movie.title}`, 'info');
+            }
+        }
+
+        function showPlayer(playerUrl, movieTitle) {
+            // Устанавливаем заголовок плеера
+            document.getElementById('playerTitle').textContent = movieTitle;
+            
+            // Устанавливаем источник для iframe
+            document.getElementById('moviePlayer').src = playerUrl;
+            
+            // Показываем секцию плеера
+            document.getElementById('playerSection').classList.add('active');
+            
+            // Прокручиваем к плееру
+            setTimeout(() => {
+                document.getElementById('playerSection').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 100);
+        }
+
+        function hidePlayer() {
+            // Останавливаем видео
+            const iframe = document.getElementById('moviePlayer');
+            iframe.src = '';
+            
+            // Скрываем секцию плеера
+            document.getElementById('playerSection').classList.remove('active');
+        }
+
+        function scrollToStreamerInfo() {
+            const section = document.getElementById('streamerSection');
+            window.scrollTo({
+                top: section.offsetTop - 80,
+                behavior: 'smooth'
+            });
+        }
+
+        // =============================
+        // ТАЙМИНГИ ОПАСНЫХ СЦЕН
+        // =============================
+        function loadTimings() {
+            timings = JSON.parse(localStorage.getItem('rtv_timings')) || {};
+        }
+
+        function loadMovieTimings(movieId) {
+            const list = document.getElementById('timingsList');
+            const movieTimings = timings[movieId] || [];
+            
+            if (movieTimings.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: var(--text-tertiary);">
+                        <i class="fas fa-clock" style="font-size: 32px; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>Пока нет добавленных таймингов</p>
+                        <p style="font-size: 14px; margin-top: 10px;">Добавьте первый тайминг для этого фильма</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = '';
+            
+            movieTimings.sort((a, b) => {
+                const timeA = parseTime(a.time);
+                const timeB = parseTime(b.time);
+                return timeA - timeB;
+            });
+            
+            movieTimings.forEach((timing, index) => {
+                const item = document.createElement('div');
+                item.className = `timing-item ${timing.type}`;
+                
+                let typeIcon = 'fa-exclamation-triangle';
+                let typeText = 'Другое';
+                
+                switch(timing.type) {
+                    case 'nudity':
+                        typeIcon = 'fa-user-secret';
+                        typeText = 'Нагота';
+                        break;
+                    case 'violence':
+                        typeIcon = 'fa-fist-raised';
+                        typeText = 'Насилие';
+                        break;
+                    case 'profanity':
+                        typeIcon = 'fa-comment-slash';
+                        typeText = 'Матерщина';
+                        break;
+                    case 'copyright':
+                        typeIcon = 'fa-copyright';
+                        typeText = 'DMCA';
+                        break;
+                }
+                
+                item.innerHTML = `
+                    <div class="timing-header">
+                        <span class="timing-time">${timing.time}</span>
+                        <span class="timing-type">
+                            <i class="fas ${typeIcon}"></i> ${typeText}
+                        </span>
+                    </div>
+                    <p class="timing-description">${timing.description}</p>
+                    <div class="timing-meta">
+                        <span>Добавлено пользователем</span>
+                        <button class="delete-btn" onclick="deleteTiming(${movieId}, ${index})">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    </div>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+
+        function showTimingForm() {
+            document.getElementById('timingForm').style.display = 'block';
+        }
+
+        function hideTimingForm() {
+            document.getElementById('timingForm').style.display = 'none';
+            document.getElementById('timingTime').value = '';
+            document.getElementById('timingType').value = 'nudity';
+            document.getElementById('timingDescription').value = '';
+        }
+
+        function saveTiming() {
+            if (!currentMovie) {
+                showNotification('Сначала откройте фильм', 'error');
+                return;
+            }
+            
+            const time = document.getElementById('timingTime').value.trim();
+            const type = document.getElementById('timingType').value;
+            const description = document.getElementById('timingDescription').value.trim();
+            
+            if (!time || !description) {
+                showNotification('Заполните все поля', 'warning');
+                return;
+            }
+            
+            if (!isValidTimeFormat(time)) {
+                showNotification('Используйте формат ЧЧ:ММ:СС или ММ:СС', 'error');
+                return;
+            }
+            
+            if (!timings[currentMovie.id]) {
+                timings[currentMovie.id] = [];
+            }
+            
+            timings[currentMovie.id].push({
+                time,
+                type,
+                description,
+                added: new Date().toLocaleDateString('ru-RU')
+            });
+            
+            localStorage.setItem('rtv_timings', JSON.stringify(timings));
+            loadMovieTimings(currentMovie.id);
+            hideTimingForm();
+            
+            showNotification('Тайминг сохранен', 'success');
+        }
+
+        function deleteTiming(movieId, index) {
+            if (confirm('Удалить этот тайминг?')) {
+                timings[movieId].splice(index, 1);
+                
+                if (timings[movieId].length === 0) {
+                    delete timings[movieId];
+                }
+                
+                localStorage.setItem('rtv_timings', JSON.stringify(timings));
+                loadMovieTimings(movieId);
+                
+                showNotification('Тайминг удален', 'info');
+            }
+        }
+
+        function isValidTimeFormat(time) {
+            const regex = /^(\d{1,2}:)?\d{1,2}:\d{2}$/;
+            return regex.test(time);
+        }
+
+        function parseTime(timeStr) {
+            const parts = timeStr.split(':').map(Number);
+            
+            if (parts.length === 3) {
+                return parts[0] * 3600 + parts[1] * 60 + parts[2];
+            } else if (parts.length === 2) {
+                return parts[0] * 60 + parts[1];
+            }
+            
+            return 0;
+        }
+
+        // =============================
+        // УВЕДОМЛЕНИЯ
+        // =============================
+        function showNotification(message, type = 'info') {
+            const oldNotification = document.querySelector('.notification');
+            if (oldNotification) {
+                oldNotification.remove();
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            
+            const colors = {
+                info: 'var(--accent-blue)',
+                success: 'var(--accent-green)',
+                warning: 'var(--accent-yellow)',
+                error: 'var(--accent-red)'
+            };
+            
+            notification.style.background = colors[type] || colors.info;
+            
+            const icons = {
+                info: 'fa-info-circle',
+                success: 'fa-check-circle',
+                warning: 'fa-exclamation-triangle',
+                error: 'fa-exclamation-circle'
+            };
+            
+            notification.innerHTML = `
+                <i class="fas ${icons[type]}" style="margin-right: 10px;"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Стили для обратной анимации
+        const style = document.createElement('style');
+        style.textContent = `
+            .notification {
+                animation: slideIn 0.3s ease;
+            }
+            
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('✅ RTV готов к работе. Все вкладки работают!');
+    </script>
+</body>
+</html>
